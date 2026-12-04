@@ -497,7 +497,7 @@ def assign_task():
         connection.commit()
 
         #Redirect page to the student tasks report page
-        return redirect('/student_tasks')
+        return redirect('/student_tasks/')
 
     # Fetch student list
     cursor.execute("""
@@ -547,11 +547,11 @@ def student_tasks():
             students.first_name,
             students.last_name,
 
-            task.task_name,
-            task.maximum_marks,
-            task.task_description
+            tasks.task_name,
+            tasks.maximum_marks,
+            tasks.task_description
 
-        FROM student_task
+        FROM student_tasks
 
         INNER JOIN students
             ON student_tasks.student_id = students.student_id

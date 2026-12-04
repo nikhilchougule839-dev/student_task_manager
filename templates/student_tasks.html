@@ -6,7 +6,7 @@
 <table class="table table-bordered">
     <thead class="table-dark">
         <tr>
-            <th>ID</th>
+            <th>Sr.No.</th>
             <th>Student</th>
             <th>Task</th>
             <th>Status</th>
@@ -19,7 +19,7 @@
     <tbody>
         {% for task in task_record %}
         <tr>
-            <td>{{ task.student_task_id }}</td>
+            <td>{{ loop.index }}</td>
             <td>{{ task.first_name }} {{ task.last_name }}</td>
             <td>{{ task.task_name }}</td>
             <td>{{ task.submission_status }}</td>
