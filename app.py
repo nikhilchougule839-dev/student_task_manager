@@ -48,6 +48,10 @@ def logout():
 
 @app.route('/')
 def home():
+
+ if 'user_id' not in session:
+     return redirect('/login')
+ 
  # Create database connection
  connection = get_db_connection()
  
