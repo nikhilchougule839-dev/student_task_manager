@@ -201,35 +201,46 @@ def edit_student(student_id):
     #load edit page
     return render_template('edit_student.html', student=student)
 
-#Delete student
+# Delete Student
 @app.route('/delete_student/<int:student_id>')
 def delete_student(student_id):
 
-    #Create database connection
+    # Create database connection
     connection = get_db_connection()
-
-    # Create cursor object
     cursor = connection.cursor()
 
-    # SQL delete query
-    query = """
-        DELETE FROM students
-        WHERE student_id = %s
-    """
+    try:
+        # Delete student's attendance records
+        cursor.execute(
+            "DELETE FROM attendance WHERE student_id = %s",
+            (student_id,)
+        )
 
-    # Execute query
-    cursor.execute(query, (student_id,))
+        # Delete student's task assignments
+        cursor.execute(
+            "DELETE FROM student_tasks WHERE student_id = %s",
+            (student_id,)
+        )
 
+        # Delete student details
+        cursor.execute(
+            "DELETE FROM students WHERE student_id = %s",
+            (student_id,)
+        )
 
-    # Save changes
-    connection.commit()
+        # Save changes
+        connection.commit()
 
-    #close database connection
-    cursor.close()
-    connection.close()
+    except Exception as e:
+        connection.rollback()
+        raise e
 
-    # Redirect to student list page
+    finally:
+        cursor.close()
+        connection.close()
+
     return redirect('/students')
+
 
 # Attendance Page
 @app.route('/attendance', methods= ['GET','POST'])
@@ -321,7 +332,7 @@ def attendance_report():
     query = """
         SELECT 
 
-            attendance.attendance_id,
+            students.student_id,
             attendance.attendance_date,
             attendance.attendance_status,
             attendance.remarks,
@@ -503,6 +514,7 @@ def assign_task():
     cursor.execute("""
         SELECT * from students
         ORDER BY first_name ASC
+
     """)
 
     student_list = cursor.fetchall()
